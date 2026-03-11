@@ -1,0 +1,7 @@
+node_modules/
+report/
+apps/
+po/
+lib/
+test-results/
+.env

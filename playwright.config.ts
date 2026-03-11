@@ -1,0 +1,49 @@
+import 'dotenv/config';
+import { defineConfig, devices } from '@playwright/test';
+import { tags } from '@qavajs/playwright-runner-adapter/adapter/filter';
+
+/**
+ * See https://playwright.dev/docs/test-configuration.
+ */
+export default defineConfig({
+    testMatch: 'cucumber.config.ts',
+    /* Run tests in files in parallel */
+    fullyParallel: true,
+    /* Fail the build on CI if you accidentally left test.only in the source code. */
+    forbidOnly: !!process.env.CI,
+    /* Retry on CI only */
+    retries: process.env.CI ? 2 : 2,
+    /* Opt out of parallel tests on CI. */
+    workers: process.env.CI ? 1 : undefined,
+    /* Reporter to use. See https://playwright.dev/docs/test-reporters */
+    reporter: [
+        ['html', { open: 'never', outputFolder: 'report' }],
+        ['junit', { outputFile: 'report/report.xml' }]
+    ],
+    /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+    use: {
+        /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+        // headless: false
+        trace: 'on'
+    },
+
+    /* Configure projects for major browsers */
+    projects: [
+        {
+            name: 'base',
+            use: {
+                ...devices['Desktop Chrome'],
+                hasTouch: true
+            },
+        },
+        {
+            name: 'debugAgent',
+            use: {
+                ...devices['Desktop Chrome'],
+                hasTouch: true,
+                headless: false,
+            },
+            grep: tags('@debugAgent')
+        }
+    ]
+});
