@@ -1,0 +1,19 @@
+{
+  "name": "qavajs-playwright-v2",
+  "version": "4.0.0",
+  "description": "qavajs playwright v2 demo",
+  "main": "index.js",
+  "scripts": {
+    "debug": "playwright test --ui",
+    "test": "playwright test"
+  },
+  "author": "Oleksandr Halichenko",
+  "license": "MIT",
+  "dependencies": {
+    "@playwright/cli": "^0.1.1",
+    "@qavajs/playwright": "^4.1.1",
+    "@types/node": "^25.4.0",
+    "dotenv": "^17.3.1",
+    "typescript": "^5.9.3"
+  }
+}
