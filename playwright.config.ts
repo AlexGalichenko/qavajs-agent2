@@ -43,7 +43,8 @@ export default defineConfig({
                 hasTouch: true,
                 headless: false,
             },
-            grep: tags('@debugAgent')
+            grep: tags('@debugAgent'),
+            retries: 0
         }
     ]
 });
