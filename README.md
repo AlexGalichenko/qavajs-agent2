@@ -14,6 +14,7 @@ This repository now includes a Skill and custom Agent for creating and debugging
 - Adds missing selectors in `page_object/index.ts` when needed.
 - Uses existing debug flow with `debugAgent` project and debug hooks.
 - Applies minimal root-cause fixes for failing tests.
+- Includes page object authoring guidance for simple, template, and native locators in `.github/skills/qavajs-test-automation/SKILL.md`.
 
 ### Suggested prompts
 

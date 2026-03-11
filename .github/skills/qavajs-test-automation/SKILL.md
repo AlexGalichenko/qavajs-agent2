@@ -19,6 +19,63 @@ Create and debug automated tests for this repository using the existing QavaJS +
 - Shared constants/memory live in `memory/index.ts`.
 - Debug project is `debugAgent` and runs scenarios tagged with `@debugAgent`.
 
+## Page Object Locator Guide
+
+Create page objects in `page_object/index.ts` using one of these locator types.
+
+### 1) Simple locator
+
+Use for stable selectors without dynamic arguments.
+
+```ts
+import { locator } from '@qavajs/playwright';
+
+class App {
+   LoginButton = locator('#login-button');
+   AppLogo = locator('.app_logo');
+}
+```
+
+### 2) Template locator
+
+Use when selector depends on an argument from feature text.
+
+```ts
+import { locator } from '@qavajs/playwright';
+
+class App {
+   Product = locator.template(name => `.inventory_item:has-text("${name}")`).as(Product);
+}
+
+class Product {
+   AddToCart = locator('[data-test^=add-to-cart]');
+}
+```
+
+Example step path: `I click 'Product (Sauce Labs Backpack) > Add To Cart'`
+
+### 3) Native locator
+
+Use for advanced Playwright-native logic that cannot be expressed with simple/template selectors.
+
+```ts
+import { locator } from '@qavajs/playwright';
+
+class App {
+   ItemByRole = locator.native(({ parent, argument }) =>
+      parent.getByRole('button', { name: argument })
+   );
+}
+```
+
+Example step path: `I click 'Item By Role (Checkout)'`
+
+### Locator selection order
+
+1. Prefer **simple** locators first.
+2. Use **template** locators for argument-driven elements.
+3. Use **native** locators only for complex Playwright logic.
+
 ## Allowed Change Scope
 
 When implementing tests:
