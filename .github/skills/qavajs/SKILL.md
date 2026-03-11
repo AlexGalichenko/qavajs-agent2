@@ -19,6 +19,15 @@ Create and debug automated tests for this repository using the existing QavaJS +
 - Shared constants/memory live in `memory/index.ts`.
 - Debug project is `debugAgent` and runs scenarios tagged with `@debugAgent`.
 
+## Page Discovery Requirement
+
+Before creating or updating locators/page objects, use the **playwright-cli** skill to discover page structure and interactive elements.
+
+- Run discovery first for new pages, changed UIs, or flaky selectors.
+- Capture stable role/label/text targets and only then add locator definitions.
+- Prefer discovered robust selectors over brittle CSS chains.
+- If discovery and implementation disagree, trust discovery output and adjust page objects/steps.
+
 ## Page Object Locator Guide
 
 Create page objects in `page_object/index.ts` using one of these locator types.
@@ -108,12 +117,13 @@ Use this list first when authoring scenarios. The user will add to this list lat
 ## Workflow: Create Tests
 
 1. Analyze requested user behavior and map it to existing page object fields.
-2. Prefer steps from the "Approved Built-in Steps" list and other known built-in QavaJS steps.
-3. Reuse existing Given/When/Then phrasing already used in `features/qavajs.feature`.
-4. Add the minimal scenario steps needed (no redundant actions/assertions).
-5. If a locator is missing, add it to `page_object` folder in existing naming style.
-6. If a new configurable URL/constant is needed, add it in `memory/index.ts`.
-7. Run targeted validation:
+2. Use the **playwright-cli** skill to discover page structure when adding/changing locators.
+3. Prefer steps from the "Approved Built-in Steps" list and other known built-in QavaJS steps.
+4. Reuse existing Given/When/Then phrasing already used in `features/qavajs.feature`.
+5. Add the minimal scenario steps needed (no redundant actions/assertions).
+6. If a locator is missing, add it to `page_object` folder in existing naming style.
+7. If a new configurable URL/constant is needed, add it in `memory/index.ts`.
+8. Run targeted validation:
    - Debug tagged run: `npx playwright test --project debugAgent`
 
 ## Workflow: Debug Failing Tests
