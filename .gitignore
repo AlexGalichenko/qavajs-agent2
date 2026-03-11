@@ -5,3 +5,5 @@ po/
 lib/
 test-results/
 .env
+.playwright-cli/
+.playwright/
