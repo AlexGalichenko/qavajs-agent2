@@ -213,3 +213,57 @@ Feature: Playwright Runner Adapter Demo
     Then I expect 'Username Input' to be visible
     And I expect 'Password Input' to be visible
     And I expect 'Login Button' to be visible
+
+#  Test Case 9: Verify Checkout Process for all products
+#  Preconditions:
+#
+#  The user is logged in.
+#  Steps:
+#
+#  Add all products to cart.
+#  Verify cart badge equals '6'.
+#  Open cart and verify there are six cart items.
+#  Proceed to checkout and complete order.
+#  Verify summary total and success header.
+  Scenario: Verify that user is able to add all products to cart and checkout
+    Given I open '$app' url
+    When I type 'standard_user' to 'Username Input'
+    And I type 'secret_sauce' to 'Password Input'
+    And I click 'Login Button'
+    And I click 'Product (Sauce Labs Backpack) > Add To Cart'
+    And I click 'Product (Sauce Labs Bike Light) > Add To Cart'
+    And I click 'Product (Sauce Labs Bolt T-Shirt) > Add To Cart'
+    And I click 'Product (Sauce Labs Fleece Jacket) > Add To Cart'
+    And I click 'Product (Sauce Labs Onesie) > Add To Cart'
+    And I click 'Product (Test.allTheThings() T-Shirt (Red)) > Add To Cart'
+    Then I expect text of 'Cart Badge' to equal '6'
+    When I click 'Cart Button'
+    Then I expect number of elements in 'Cart Items' collection to equal '6'
+    When I click 'Checkout Button'
+    And I type 'John' to 'Checkout First Name'
+    And I type 'Dou' to 'Checkout Last Name'
+    And I type '12345' to 'Checkout Postal Code'
+    And I click 'Continue Button'
+    Then I expect text of 'Summary Total' to equal 'Total: $140.34'
+    When I click 'Finish Button'
+    Then I expect text of 'Complete Order Header' to equal 'Thank you for your order!'
+
+#  Test Case 10: Verify Blocked User Is not Able to Access Application
+#  Preconditions:
+#
+#  The user navigates to the '$app' URL.
+#  Steps:
+#
+#  Enter 'locked_out_user' into the 'Username Input'.
+#  Enter 'secret_sauce' into the 'Password Input'.
+#  Click on the 'Login Button'.
+#  Expected Results:
+#  Verify that 'Error Message' is displayed.
+#  Verify that the text of 'Error Message' is equal to 'Epic sadface: Sorry, this user has been locked out.'.
+  Scenario: Verify that blocked user is not able to access application
+    Given I open '$app' url
+    When I type 'locked_out_user' to 'Username Input'
+    And I type 'secret_sauce' to 'Password Input'
+    And I click 'Login Button'
+    Then I expect 'Error Message' to be visible
+    And I expect text of 'Error Message' to equal 'Epic sadface: Sorry, this user has been locked out.'

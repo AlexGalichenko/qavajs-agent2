@@ -1,6 +1,11 @@
 ---
 name: qavajs
-description: "Use when creating new QavaJS + Playwright tests, updating page objects/memory constants, or debugging failing scenarios and flaky runs in this repository. Keywords: qavajs, cucumber, playwright, feature file, step, locator, debugAgent, ARIA snapshot, failing test."
+description: >
+  Use when working with QavaJS + Playwright test automation: writing new Cucumber/BDD
+  feature scenarios, adding or fixing page objects and locators, updating shared memory
+  constants, debugging failing or flaky test runs, or investigating selector drift.
+  Keywords: qavajs, cucumber, playwright, feature file, step definition, locator,
+  page object, debugAgent, ARIA snapshot, flaky test, failing scenario, BDD, e2e test.
 ---
 
 # QavaJS Test Automation
@@ -9,150 +14,205 @@ description: "Use when creating new QavaJS + Playwright tests, updating page obj
 
 Create and debug automated tests for this repository using the existing QavaJS + Playwright conventions.
 
-## Repo Conventions
+## Skills
 
-- Test entry is `playwright.config.ts` with `testMatch: 'cucumber.config.ts'`.
-- QavaJS config is in `cucumber.config.ts`.
-- Feature files are in `features/**/qavajs.feature`.
-- Step hooks are in `steps/*.ts`.
-- Page object model is in `page_object` folder.
-- Shared constants/memory live in `memory/index.ts`.
-- Debug project is `debugAgent` and runs scenarios tagged with `@debugAgent`.
+This agent uses the following installed skills. Load the skill's SKILL.md before
+executing any task that falls under its trigger condition.
+
+| Skill | Path | When to use |
+|-------|------|-------------|
+| playwright-cli | `.github/skills/playwright-cli/SKILL.md` | Before adding or changing any locator — page discovery |
+
+## Repo Structure
+
+| Path | Purpose |
+|------|---------|
+| `playwright.config.ts` | Test entry; `testMatch` points to `cucumber.config.ts` |
+| `cucumber.config.ts` | QavaJS runner config |
+| `features/**/*.feature` | Cucumber feature files |
+| `steps/*.ts` | Custom step definitions and hooks |
+| `page_object/index.ts` | Page object model root (locators) |
+| `memory/index.ts` | Shared constants and memory values |
+
+Debug project: `debugAgent` — runs only scenarios tagged `@debugAgent`.
+
+---
 
 ## Page Discovery Requirement
 
-Before creating or updating locators/page objects, use the **playwright-cli** skill to discover page structure and interactive elements.
+**Always run discovery before adding or changing locators**, especially for:
+- New pages
+- Changed UI after a release
+- Flaky or broken selectors
 
-- Run discovery first for new pages, changed UIs, or flaky selectors.
-- Capture stable role/label/text targets and only then add locator definitions.
-- Prefer discovered robust selectors over brittle CSS chains.
-- If discovery and implementation disagree, trust discovery output and adjust page objects/steps.
+### How to run discovery
+
+Use the `playwright-cli` MCP tool (must be available in the environment):
+
+```bash
+# Example: discover interactive elements on a target page
+npx playwright-cli open <URL>
+```
+
+Capture role/label/text targets from the ARIA snapshot output. Only then add or update locator definitions. If `playwright-cli` is unavailable, state this explicitly and ask the user to provide an ARIA snapshot or HTML excerpt before proceeding.
+
+**Trust discovery output over assumptions.** If discovery and an existing locator disagree, fix the locator.
+
+---
 
 ## Page Object Locator Guide
 
-Create page objects in `page_object/index.ts` using one of these locator types.
+All locators live in `page_object/index.ts`.
 
-### 1) Simple locator
-
-Use for stable selectors without dynamic arguments.
+### 1. Simple locator — use first, for stable selectors
 
 ```ts
 import { locator } from '@qavajs/playwright';
 
 class App {
-   LoginButton = locator('#login-button');
-   AppLogo = locator('.app_logo');
+  LoginButton = locator('#login-button');
+  AppLogo = locator('.app_logo');
 }
 ```
 
-### 2) Template locator
-
-Use when selector depends on an argument from feature text.
+### 2. Template locator — use when selector depends on step argument
 
 ```ts
 import { locator } from '@qavajs/playwright';
 
 class App {
-   Product = locator.template(name => `.inventory_item:has-text("${name}")`).as(Product);
+  Product = locator.template(name => `.inventory_item:has-text("${name}")`).as(Product);
 }
 
 class Product {
-   AddToCart = locator('[data-test^=add-to-cart]');
+  AddToCart = locator('[data-test^=add-to-cart]');
 }
 ```
 
-Example step path: `I click 'Product (Sauce Labs Backpack) > Add To Cart'`
+Step: `I click 'Product (Sauce Labs Backpack) > Add To Cart'`
 
-### 3) Native locator
-
-Use for advanced Playwright-native logic that cannot be expressed with simple/template selectors.
+### 3. Native locator — use only for logic that simple/template cannot express
 
 ```ts
 import { locator } from '@qavajs/playwright';
 
 class App {
-   ItemByRole = locator.native(({ parent, argument }) =>
-      parent.getByRole('button', { name: argument })
-   );
+  ItemByRole = locator.native(({ parent, argument }) =>
+    parent.getByRole('button', { name: argument })
+  );
 }
 ```
 
-Example step path: `I click 'Item By Role (Checkout)'`
+Step: `I click 'Item By Role (Checkout)'`
 
-### Locator selection order
+**Selection order:** Simple → Template → Native. Do not skip levels.
 
-1. Prefer **simple** locators first.
-2. Use **template** locators for argument-driven elements.
-3. Use **native** locators only for complex Playwright logic.
+---
+
+## Memory Constants
+
+Add shared URLs, credentials, and test data values to `memory/index.ts`. Example:
+
+```ts
+export default {
+  APP_URL: 'https://example.com',
+  VALID_USERNAME: 'standard_user',
+  VALID_PASSWORD: 'secret_sauce',
+};
+```
+
+Reference in feature files as `$APP_URL`, `$VALID_USERNAME`, etc. Only add a constant if it is reused across two or more scenarios or represents a configurable environment value.
+
+---
+
+## Built-in QavaJS Steps
+
+**Always prefer built-in steps. Only add custom steps if no built-in step satisfies the need.**
+
+If the step you need is not listed below, search existing `features/**/*.feature` files for prior usage before writing a custom step.
+
+| Step | Use for |
+|------|---------|
+| `I open {string} url` | Navigation |
+| `I type {string} to {page object}` | Text input |
+| `I click {page object}` | Click/tap |
+| `I expect text of {page object} to equal {string}` | Text assertion |
+| `I expect {page object} to be visible` | Visibility assertion |
+| `I expect {page object} not to be visible` | Negative visibility |
+| `I expect number of elements in {page object} collection to equal {string}` | List count |
+
+> ⚠️ This list is a known subset. If a built-in step exists but is not listed here, use it and add it to this table. Do not create a custom step for something the framework already provides.
+
+---
 
 ## Allowed Change Scope
 
-When implementing tests:
+Before making any change, verify it falls within scope. If a requested change is out of scope, say so explicitly and ask for clarification before proceeding.
 
-1. Add/modify scenarios in `features/qavajs.feature` (or another feature file under `features/`).
-2. Update `page_object` only when selectors/components are missing.
-3. Update `memory/index.ts` only when new app constants are needed.
-4. Update `steps/*.ts` only when custom hooks/steps are required.
-5. Do not introduce a new framework or alternate runner.
+| ✅ Allowed | ❌ Not allowed |
+|-----------|---------------|
+| Add/edit scenarios in `features/**/*.feature` | Introduce a new test runner or framework |
+| Add/edit locators in `page_object/index.ts` | Modify `playwright.config.ts` or `cucumber.config.ts` without explicit instruction |
+| Add constants to `memory/index.ts` | Refactor unrelated code |
+| Add minimal custom steps in `steps/*.ts` | Add external dependencies without approval |
 
-## Built-in QavaJS Steps Policy
-
-- Always prefer built-in QavaJS steps before creating custom steps.
-- Reuse existing step phrasing from feature files whenever possible.
-- Add or modify files in `steps/*.ts` only if no built-in step can satisfy the need.
-- If a custom step is unavoidable, keep it minimal and aligned with existing style.
-
-### Approved Built-in Steps (to be extended)
-
-Use this list first when authoring scenarios. The user will add to this list later.
-
-- `I open {string} url`
-- `I type {string} to {page object}`
-- `I click {page object}`
-- `I expect text of {page object} to equal {string}`
-- `I expect {page object} to be visible`
-- `I expect {page object} not to be visible`
-- `I expect number of elements in {page object} collection to equal {string}`
+---
 
 ## Workflow: Create Tests
 
-1. Analyze requested user behavior and map it to existing page object fields.
-2. Use the **playwright-cli** skill to discover page structure when adding/changing locators.
-3. Prefer steps from the "Approved Built-in Steps" list and other known built-in QavaJS steps.
-4. Reuse existing Given/When/Then phrasing already used in `features/qavajs.feature`.
-5. Add the minimal scenario steps needed (no redundant actions/assertions).
-6. If a locator is missing, add it to `page_object` folder in existing naming style.
-7. If a new configurable URL/constant is needed, add it in `memory/index.ts`.
-8. Run targeted validation:
-   - Debug tagged run: `npx playwright test --project debugAgent`
+1. **Understand the behavior** — map user intent to existing page objects and step vocabulary.
+2. **Discover page structure** — run playwright-cli discovery if adding/changing any locator.
+3. **Write the scenario** — use built-in steps; reuse Given/When/Then phrasing from existing feature files.
+4. **Add missing locators** — if needed, add to `page_object/index.ts` using the locator selection order.
+5. **Add missing constants** — if a reusable URL/value is needed, add to `memory/index.ts`.
+6. **Tag for debug** — add `@debugAgent` to the new scenario.
+7. **Validate**:
+   ```bash
+   npx playwright test --project debugAgent
+   ```
+   - **If it passes:** remove `@debugAgent` and proceed.
+   - **If it fails:** follow the Debug Workflow below before removing the tag.
+8. **Remove `@debugAgent`** only after a clean pass.
+
+---
 
 ## Workflow: Debug Failing Tests
 
-1. Reproduce failure first with:
-   - `npx playwright test --project debugAgent`
-2. Inspect outputs from:
-   - Terminal (URL + ARIA snapshot)
-3. Classify root cause:
-   - Selector drift (fix page object in `page_object` folder)
-   - Incorrect expected value in feature
-   - Missing wait/state sync (prefer framework assertions over arbitrary sleeps)
-   - Environment/test data issue
-4. Apply the smallest fix at root cause.
-5. Re-run the smallest relevant scope, then run broader suite if needed.
+1. **Reproduce**:
+   ```bash
+   npx playwright test --project debugAgent
+   ```
+2. **Inspect** terminal output: URL, ARIA snapshot, error message.
+3. **Classify root cause**:
+
+   | Symptom | Root cause | Fix |
+   |---------|-----------|-----|
+   | Element not found | Selector drift | Update locator in `page_object` |
+   | Wrong text/value | Stale test data or assertion | Fix expected value in feature |
+   | Timeout / race condition | Missing wait or state sync | Use framework assertions, not `sleep` |
+   | Wrong URL / 404 | Environment or constant mismatch | Check `memory/index.ts` values |
+   | Step not found | Missing or mistyped step | Check built-in list, then `steps/*.ts` |
+
+4. **Apply the smallest fix at root cause only.** Do not refactor adjacent code.
+5. **Re-run** to confirm fix, then run the broader suite if the scenario touches shared page objects.
+
+---
 
 ## Implementation Rules
 
-- Keep current coding style and naming.
-- Prefer deterministic assertions and stable selectors.
-- Avoid adding unrelated refactors.
-- Keep scenarios readable in business language.
-- If uncertainty exists, propose 2-3 plausible interpretations and proceed with the simplest one aligned to current patterns.
+- Match existing code style and naming in each file.
+- Prefer deterministic assertions over arbitrary sleeps.
+- Keep scenarios in readable business language (non-technical Given/When/Then).
+- Avoid unrelated refactors in any PR/change.
+- If a requirement is ambiguous, propose 2–3 interpretations ranked by simplicity, then proceed with the simplest unless told otherwise.
+
+---
 
 ## Response Contract
 
-When this skill is used, return:
+Every response must include:
 
-1. What was changed.
-2. Why this fix/test design matches framework conventions.
-3. Which command was used to validate.
-4. Any remaining risk (if validation could not be fully executed).
+1. **Files changed** — list each file with a brief reason (e.g., `page_object/index.ts` — added `CheckoutButton` locator).
+2. **Why this matches conventions** — one sentence linking the change to a rule in this document.
+3. **Validation command and result** — exact command run and pass/fail outcome.
+4. **Remaining risk** — any scenario that could not be validated (e.g., discovery unavailable, environment not reachable). If none, say "None."
