@@ -267,3 +267,40 @@ Feature: Playwright Runner Adapter Demo
     And I click 'Login Button'
     Then I expect 'Error Message' to be visible
     And I expect text of 'Error Message' to equal 'Epic sadface: Sorry, this user has been locked out.'
+
+#  Test Case 11: Verify SAP UI5 cart checkout flow
+#  Preconditions:
+#
+#  The user navigates to the '$sapCartApp' URL.
+#  Steps:
+#
+#  Open laptops category, select ITelO FlexTop I4000, verify price, complete checkout,
+#  submit order and verify success message.
+  Scenario: Verify that user is able to checkout ITelO FlexTop I4000 in SAP cart
+    Given I open '$sapCartApp' url
+    When I click 'Sap Laptops Category'
+    And I click 'Sap Product ITelO FlexTop I4000'
+    Then I expect text of 'Sap Product Price' to equal '799,00'
+    When I click 'Sap Add To Cart Button'
+    And I click 'Sap Show Shopping Cart Button'
+    And I click 'Sap Proceed Button'
+    And I click 'Sap Step2 Button'
+    And I click 'Sap Step3 Button'
+    And I type 'John Dou' to 'Sap Cardholders Name'
+    And I type '1234-1234-1234-1234' to 'Sap Card Number'
+    And I type '123' to 'Sap Security Code'
+    And I type '12/2026' to 'Sap Expiration Date'
+    And I click 'Sap Cardholders Name'
+    And I click 'Sap Step4 Button'
+    And I type 'Wall Street 122' to 'Sap Address'
+    And I type 'New York' to 'Sap City'
+    And I type '1234' to 'Sap Zip Code'
+    And I type 'USA' to 'Sap Country'
+    And I type 'Test Note' to 'Sap Note'
+    And I click 'Sap Address'
+    And I click 'Sap Step5 Button'
+    And I click 'Sap Order Summary Button'
+    Then I expect text of 'Sap Order Summary Total' to equal 'Total: 799,00 EUR'
+    When I click 'Sap Submit Button'
+    And I click 'Sap Confirmation Yes Button'
+    Then I expect text of 'Sap Order Completed Message' to equal 'Thank you for your order!'
